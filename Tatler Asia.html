@@ -1,0 +1,536 @@
+<meta charset="utf-8">
+<title>Tatler Asia Audio Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Noto+Serif+Display:wght@400;500&family=Oswald:wght@400;500&display=swap">
+<style>
+/* Layout: Tatler Asia article clone (Nuxt "netizen" header). 1280px header with centred Tatler wordmark over a condensed nav row; centred banner heading; single 970px article column (body narrowed to 700px). */
+:root{
+  color-scheme: light;
+  --brand:#000000;          /* Tatler wordmark is black */
+  --ink:#000000;
+  --text:rgba(0,0,0,.7);    /* --text-color #000000b3 */
+  --muted:rgba(0,0,0,.5);
+  --line:rgba(0,0,0,.25);   /* border-black/25 */
+  --accent:#9BD2EE;         /* --underline-color / drop-cap bar */
+  --accent-hl:#9BD2EE40;
+  --page:#FFFFFF;
+  --wave-off:#C9CBD3;
+  --fp-bg:rgba(0,0,0,.82);
+  --fp-line:rgba(255,255,255,.28);
+  --fp-text:#FFFFFF;
+  --fp-muted:rgba(255,255,255,.72);
+  --warn-bg:#000000;
+  --warn-fg:#FFD400;
+  --sans:"GTAmerica",Inter,Helvetica,Arial,sans-serif;
+  --cond:"GTAmerica Compressed",Oswald,"Arial Narrow",Helvetica,Arial,sans-serif;
+  --serif:"Austin","Noto Serif Display",Georgia,"Times New Roman",serif;
+  --stack-h:110px;
+  --fp-bottom:16px;
+  --gut:max(16px,env(safe-area-inset-left,0px));
+  --gut-r:max(16px,env(safe-area-inset-right,0px));
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--page)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sans);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:100;background:var(--warn-bg)}
+a{color:inherit;text-decoration:none}
+img,svg{max-width:100%;display:block}
+ul{margin:0;padding:0;list-style:none}
+h1,h2,h3,h4,p,figure{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input{font:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* ---------- Disclaimer + header (sticky stack; the site header is sticky) ---------- */
+.top-stack{position:sticky;top:env(safe-area-inset-top,0px);z-index:60}
+.disclaimer{background:var(--warn-bg);color:var(--warn-fg);font-size:13px;line-height:1.4;font-weight:700;text-align:center;padding-block:8px;padding-left:var(--gut);padding-right:var(--gut-r);letter-spacing:.01em;font-family:Inter,Arial,sans-serif}
+.nav-header{background:#fff;border-bottom:1px solid var(--line)}
+.nh-inner{position:relative;max-width:1280px;margin:0 auto;display:flex;align-items:center;height:65px;padding:0 var(--gut-r) 0 var(--gut)}
+.nh-side{flex:0 0 28px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center}
+.nh-side svg{width:28px;height:28px}
+.nh-globe{display:none}
+.nh-center{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center}
+.nh-logo{display:block;margin:12px auto}
+.nh-logo svg{height:40px;width:auto}
+.nh-nav{display:none}
+@media (min-width:768px){
+  .nh-inner{height:73px;padding:0 48px}
+  .nh-logo svg{height:48px}
+}
+@media (min-width:1024px){
+  .nh-inner{height:188px;align-items:flex-end}
+  .nh-side{margin-bottom:27px}
+  .nh-ham{display:none}
+  .nh-globe{display:inline-flex}
+  .nh-logo{margin:24px auto 0}
+  .nh-logo svg{height:80px}
+  .nh-nav{display:flex;justify-content:center}
+  .nh-nav a{display:block;padding:24px 16px;font-family:var(--cond);font-stretch:condensed;font-size:20px;line-height:34px;text-transform:uppercase;color:#000;font-weight:400}
+  .nh-nav a:hover{text-decoration:underline;text-underline-offset:4px}
+  .nav-header.is-compact .nh-inner{height:82px}
+  .nav-header.is-compact .nh-logo{display:none}
+}
+@media (min-width:1024px) and (max-width:1199px){.nh-nav a{padding-left:10px;padding-right:10px;font-size:18px}}
+.ham-menu{position:fixed;left:0;top:calc(var(--stack-h) + env(safe-area-inset-top,0px));bottom:0;width:min(320px,86vw);z-index:55;background:#fff;color:#000;overflow-y:auto;padding:16px max(24px,env(safe-area-inset-left,0px)) 108px;box-shadow:8px 0 24px rgba(0,0,0,.18);border-right:1px solid var(--line)}
+.ham-menu ul{display:flex;flex-direction:column}
+.ham-menu a{display:block;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.1);font-family:var(--cond);font-stretch:condensed;font-size:18px;line-height:28px;text-transform:uppercase}
+.ham-menu a:hover{text-decoration:underline}
+
+/* ---------- Banner heading ---------- */
+.banner-heading{max-width:1280px;margin:0 auto;padding:24px var(--gut-r) 0 var(--gut);text-align:center}
+@media (min-width:768px){.banner-heading{padding:48px 48px 0}}
+.banner-title-group{max-width:970px;margin:0 auto}
+.eyebrow{font-family:var(--cond);font-stretch:condensed;font-size:16px;line-height:28px;text-transform:uppercase;color:var(--text);margin-bottom:8px;white-space:pre}
+.eyebrow a:hover{text-decoration:underline}
+.article-title{font-family:var(--serif);font-weight:400;font-size:2rem;line-height:2.75rem;color:#000;letter-spacing:-.01em}
+@media (min-width:768px){
+  .eyebrow{font-size:20px;line-height:34px}
+  .article-title{font-size:2.5rem;line-height:3.375rem}
+}
+.byline-row{display:flex;justify-content:center;margin-top:24px;font-size:12px;line-height:20px}
+@media (min-width:768px){.byline-row{font-size:15px;line-height:24px}}
+.byline-author-date{text-align:left}
+.byline-author-date a{display:block;color:var(--text)}
+.byline-author-date a:hover{text-decoration:underline}
+.byline-date{color:var(--muted)}
+
+/* ---------- Article column ---------- */
+.article-content{max-width:calc(700px + 2*var(--gut));margin:0 auto;padding:0 var(--gut-r) 0 var(--gut)}
+@media (min-width:768px){.article-content{max-width:796px;padding:0 48px}}
+.intro-container{color:var(--text)}
+.deck{font-weight:700;font-size:17px;line-height:28px;color:var(--text)}
+@media (min-width:768px){.deck{font-size:18px;line-height:32px}}
+.rich-text{color:var(--text);font-size:17px;line-height:28px}
+@media (min-width:768px){.rich-text{font-size:18px;line-height:32px}}
+.rich-text p{margin:0}
+.rich-text p+p{margin-top:28px}
+.rich-text strong{color:#000;font-weight:700}
+.rich-text a{position:relative;padding-bottom:4px;border-bottom:2px solid var(--accent);box-shadow:inset 0 0 0 0 var(--accent-hl);color:var(--text);transition:all .15s ease-in-out}
+.rich-text a:hover{box-shadow:inset 0 -28px 0 0 var(--accent-hl)}
+.introduction{margin-top:24px}
+.introduction>:first-child{padding-top:36px}
+.introduction>:first-child::first-letter{color:#000;font-weight:700;font-size:90px;line-height:78px;float:left;border-top:12px solid var(--accent);padding-top:24px;margin-right:16px;margin-top:-36px;font-style:normal}
+@media (min-width:768px){
+  .introduction>:first-child{padding-top:39px}
+  .introduction>:first-child::first-letter{margin-top:-39px;font-size:114px;line-height:95px;border-top-width:15px}
+}
+.read-now{margin-top:28px}
+.read-now p+p{margin-top:12px}
+
+/* topics + author */
+.topics{margin-top:48px}
+.topics h2{font-family:var(--serif);font-weight:500;font-size:1.5rem;line-height:2.125rem;color:#000}
+@media (min-width:768px){.topics h2{font-size:1.875rem;line-height:2.625rem}}
+.topics-container{display:flex;flex-wrap:wrap;gap:16px;margin-top:24px}
+.topic{border:1px solid var(--line);border-radius:4px;color:var(--text);padding:6px 12px;font-size:16px;line-height:28px}
+.topic:hover{text-decoration:underline}
+.author{margin-top:48px;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:16px}
+@media (min-width:768px){.author{padding:24px;gap:24px}}
+.author-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.author-name{font-weight:700;font-size:16px;line-height:28px;color:rgba(0,0,0,.7)}
+@media (min-width:768px){.author-name{font-size:18px;line-height:30px}}
+.author-name:hover{text-decoration:underline}
+.author-title{color:var(--muted);font-size:12px;line-height:20px}
+@media (min-width:768px){.author-title{font-size:15px;line-height:24px}}
+.author-img{width:48px;height:48px;border-radius:50%;border:1px solid rgba(0,0,0,.05);overflow:hidden;flex-shrink:0}
+@media (min-width:768px){.author-img{width:58px;height:58px}}
+.author-img img{width:100%;height:100%;object-fit:cover}
+.author-bio{color:var(--text);font-size:12px;line-height:20px}
+@media (min-width:768px){.author-bio{font-size:15px;line-height:24px}}
+.social-btn{display:flex;align-items:center;justify-content:center;width:60px;height:44px;background:rgba(0,0,0,.05);transition:background .2s}
+.social-btn:hover{background:rgba(0,0,0,.25)}
+.article-end{padding-bottom:96px}
+
+/* ---------- Instaread inline player ---------- */
+.ir-player{width:100%;margin:32px 0;background:#fff;border:1px solid #E3E5EA;border-radius:8px;padding:12px 16px;display:flex;align-items:center;gap:16px;font-family:Inter,Arial,sans-serif}
+@media (min-width:768px){.ir-player{margin:40px 0}}
+.ir-main{flex:1 1 auto;min-width:0}
+.ir-title{font-size:14px;line-height:18px;font-weight:700;color:#161616;margin-bottom:6px}
+.ir-row{display:flex;align-items:center;gap:12px}
+.ir-play{flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;transition:transform .15s,filter .15s}
+.ir-play:hover{filter:brightness(1.3)}
+.ir-play:active{transform:scale(.95)}
+.ir-play svg{width:16px;height:16px}
+.ir-wave{position:relative;flex:1 1 auto;min-width:0;height:40px;cursor:pointer;touch-action:none}
+.ir-bar{position:absolute;top:50%;width:2px;border-radius:2px;background:var(--wave-off);translate:0 -50%;transition:background-color .12s}
+.ir-bar.on{background:var(--brand)}
+.ir-bar.live{animation:irPulse .6s ease-in-out infinite alternate}
+@keyframes irPulse{from{scale:1 1}to{scale:1 .55}}
+.ir-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;padding-left:56px}
+.ir-time{font-size:11px;line-height:14px;color:#6B6F7B;font-variant-numeric:tabular-nums}
+.ir-mark{display:inline-flex;align-items:center;gap:4px;font-size:10px;line-height:12px;color:#6B6F7B;font-weight:500}
+.ir-mark img{width:auto;height:11px}
+.ir-ad{flex:0 0 auto;width:clamp(96px,30%,210px);display:flex;flex-direction:column;gap:4px}
+.ir-ad span{font-size:11px;line-height:14px;color:#8A8E99}
+.ir-ad img{width:100%;height:auto;border-radius:4px}
+@media (max-width:479px){
+  .ir-player{padding:12px;gap:12px}
+  .ir-row{gap:8px}
+  .ir-foot{padding-left:52px}
+}
+
+/* ---------- Floating player (black translucent card) ---------- */
+.fp{position:fixed;left:50%;bottom:var(--fp-bottom);z-index:80;width:min(620px,calc(100% - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));translate:-50% calc(100% + var(--fp-bottom) + 24px);transition:translate .35s cubic-bezier(.2,.8,.2,1),bottom .2s;background:var(--fp-bg);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);color:var(--fp-text);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:10px 14px;display:flex;align-items:center;gap:12px;font-family:Inter,Arial,sans-serif}
+.fp.show{translate:-50% 0}
+@media (prefers-reduced-motion:reduce){.fp{transition:none}}
+.fp-play{flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:#fff;color:#000;display:inline-flex;align-items:center;justify-content:center}
+.fp-play svg{width:15px;height:15px}
+.fp-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.fp-top{display:flex;align-items:baseline;gap:10px;min-width:0}
+.fp-label{flex:0 0 auto;font-size:11px;line-height:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fp-muted)}
+.fp-mq{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;font-size:14px;line-height:18px;font-weight:700}
+.fp-mq span{display:inline-block;will-change:transform}
+.fp-mq.scroll span{animation:fpMq var(--mq-d,10s) linear infinite alternate}
+@keyframes fpMq{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(var(--mq-shift,0px))}}
+@media (prefers-reduced-motion:reduce){.fp-mq.scroll span{animation:none}.fp-mq{text-overflow:ellipsis}}
+.fp-bot{display:flex;align-items:center;gap:10px}
+.fp-track{position:relative;flex:1 1 auto;height:16px;cursor:pointer;touch-action:none}
+.fp-track::before{content:"";position:absolute;left:0;right:0;top:6px;height:4px;border-radius:2px;background:var(--fp-line)}
+.fp-fill{position:absolute;left:0;top:6px;height:4px;border-radius:2px;background:#fff;width:0}
+.fp-knob{position:absolute;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff;left:0}
+.fp-time{flex:0 0 auto;font-size:12px;line-height:16px;color:var(--fp-muted);font-variant-numeric:tabular-nums}
+.fp-skip{flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);color:var(--fp-text);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.fp-skip:hover{border-color:var(--fp-text)}
+.fp-close{flex:0 0 28px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:var(--fp-muted)}
+.fp-close:hover{color:var(--fp-text)}
+.fp-close svg{width:16px;height:16px}
+.fp :focus-visible{outline-color:#fff}
+@media (max-width:479px){
+  .fp{padding:8px 10px;gap:8px}
+  .fp-play{flex-basis:36px;width:36px;height:36px}
+  .fp-skip{flex-basis:32px;width:32px;height:32px;font-size:11px}
+  .fp-label{display:none}
+  .fp-time{font-size:11px}
+}
+
+/* ---------- Demo badge ---------- */
+.demo-badge{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:90;background:var(--warn-bg);color:var(--warn-fg);border:1px solid var(--warn-fg);border-radius:6px;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.04em;padding:7px 10px;pointer-events:none;font-family:Inter,Arial,sans-serif}
+
+/* ---------- Footer ---------- */
+.site-footer{background:var(--brand);color:#fff}
+.site-footer .wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:40px var(--gut-r) 112px var(--gut)}
+@media (min-width:768px){.site-footer .wrap{padding:56px 48px 112px}}
+.foot-brand{display:flex;align-items:center;gap:14px;color:#fff}
+.foot-brand svg{height:44px;width:auto}
+.foot-name{font-family:var(--cond);font-stretch:condensed;font-size:20px;line-height:28px;text-transform:uppercase;letter-spacing:.04em}
+.foot-copy{font-size:14px;line-height:20px;color:#fff;font-weight:500}
+</style>
+
+<div class="top-stack" id="topStack">
+  <div class="disclaimer" role="note">⚠ DISCLAIMER: This webpage is a clone for DEMO purposes only. There is no audio — only the audio player interface is shown.</div>
+  <header class="nav-header" id="masthead">
+    <div class="nh-inner">
+      <button class="nh-side nh-ham" id="hamBtn" aria-label="Open menu" aria-controls="hamMenu" aria-expanded="false"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 14.075h19M4 21.675h19M4 6.475h19" stroke="#000" stroke-width="2" stroke-linecap="square" fill="none"/></svg></button>
+      <span class="nh-side nh-globe" aria-label="Editions" role="img"><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none"><circle cx="14" cy="14" r="10" stroke="#000" stroke-width="2"/><path d="M18 14c0 5.523-1.478 10-4 10-2.524 0-4-4.477-4-10s1.476-10 4-10c2.522 0 4 4.477 4 10Z" stroke="#000" stroke-width="2"/><rect x="4" y="13.001" width="20" height="2" rx="1" fill="#000"/></g></svg></span>
+      <div class="nh-center">
+        <a class="nh-logo" href="https://www.tatlerasia.com/" aria-label="Tatler Asia"><svg viewBox="0 0 144 80" role="img" aria-label="Tatler Asia"><path fill="#000" d="M137.177 40.7777C133.481 40.7777 130.827 42.6204 129.192 47.6697V41.8546C129.192 41.7589 129.192 41.5913 129.026 41.5913H110.068C108.647 41.0888 107.059 40.8016 105.305 40.8016C95.4239 40.8016 88.0542 49.632 88.0542 60.4965C88.0542 68.944 92.604 76.1471 99.3338 78.8513C99.3338 78.8513 89.713 78.6837 88.9547 78.6837C86.8694 78.6837 85.8741 77.0086 85.8741 74.9266V0.263236C85.8741 0.0957223 85.8741 0 85.7083 0H73.86C73.6941 0 73.6941 0.358959 73.86 0.358959H78.5756C78.9074 0.358959 79.168 0.454681 79.168 0.717917V72.031V72.1746C78.0069 76.4103 75.4003 78.6598 73.078 78.6598C71.5377 78.6598 70.5899 77.7744 70.5899 76.0992V42.8357C70.5899 42.6682 70.7557 42.4768 71.1823 42.4768H76.8457C77.296 42.4768 77.296 41.6153 76.8457 41.6153H71.1112C70.6846 41.6153 70.5188 41.5196 70.5188 41.352L70.6372 30.0568C70.6372 29.8893 70.3766 29.8893 70.3055 30.0568C69.6657 33.0721 67.2012 35.5608 63.8126 35.6805L63.7415 41.352C63.7415 41.5196 63.5757 41.6153 63.2202 41.6153H57.5093C57.1302 41.6153 57.1065 42.4768 57.5093 42.4768H63.2913C63.6231 42.4768 63.8126 42.6443 63.8126 42.8357V71.3371C63.8126 73.5147 64.1681 75.2856 64.8316 76.6257C64.405 77.4394 62.9359 78.6598 61.4904 78.6598C60.2107 78.6598 59.2629 77.7744 59.2629 75.7403V56.7633C59.2629 45.7313 54.5473 40.7777 45.7795 40.7777C39.0734 40.7777 35.7322 44.5827 35.7322 47.4783C35.7322 49.3209 36.68 51.2832 39.0734 51.2832C41.6563 51.2832 42.6753 49.7756 42.6753 48.2919C42.6753 46.9757 42.0829 46.521 42.0829 45.1091C42.0829 42.2853 43.6231 41.1367 45.7795 41.1367C48.8601 41.1367 52.4857 43.075 52.4857 50.1346V56.8351C52.4857 58.6778 47.0828 59.0367 42.3672 59.4914C39.026 59.8504 31.4668 61.4298 31.4668 70.7149C31.4668 75.0702 33.6943 77.5829 36.7511 78.8273H29.4289C29.0971 78.8273 28.9075 78.7316 28.9075 78.4684V12.1328C28.9075 11.9653 29.0734 11.7738 29.4289 11.7738H31.5853C44.2866 11.7738 49.1918 19.8145 49.1918 30.0568C49.1918 30.2243 49.5236 30.2243 49.5236 30.0568V11.5345C49.5236 11.4388 49.5236 11.2713 49.3577 11.2713H1.18254C1.01666 11.2713 0.921875 11.4388 0.921875 11.5345V30.0568C0.921875 30.2243 1.25363 30.2243 1.25363 30.0568C1.25363 19.8145 5.80337 11.7738 18.5047 11.7738H20.6611C20.9929 11.7738 21.1825 11.9414 21.1825 12.1328V78.4923C21.1825 78.7555 21.0166 78.8513 20.6611 78.8513H17.2962C17.1303 78.8513 17.1303 79.2102 17.2962 79.2102H37.699C39.2867 79.7128 41.0165 79.9281 42.7701 79.9281C47.3198 79.9281 51.7748 78.0855 52.8885 74.2805C53.4809 77.5351 55.4714 79.9281 59.1444 79.9281C62.0354 79.9281 63.9785 78.4205 64.9264 76.9607C66.0638 78.9709 68.078 79.9999 70.8031 79.9999C72.1775 79.9999 73.4097 79.7128 74.4524 79.2102H100.258C101.822 79.7128 103.504 79.9999 105.258 79.9999C111.277 79.9999 116.158 76.7214 119.334 71.696C119.429 71.5285 119.168 71.4328 119.073 71.5285C116.064 76.3864 111.348 79.5452 105.258 79.5452C103.03 79.5452 100.708 79.1145 98.9073 77.5111C96.0637 75.0463 95.1395 71.0738 95.1395 60.4726C95.1395 59.6829 95.1395 58.9649 95.2343 58.271H120.045C120.211 58.271 120.305 58.1752 120.305 58.0077C120.305 52.6951 117.556 44.8459 110.945 41.9503H121.893C122.225 41.9503 122.414 42.1178 122.414 42.3093V78.588C122.414 78.7555 122.248 78.8513 121.893 78.8513H118.528C118.362 78.8513 118.362 79.2102 118.528 79.2102H133.078C133.244 79.2102 133.244 78.8513 133.078 78.8513H129.784C129.357 78.8513 129.192 78.7555 129.192 78.588V48.6509C131.087 42.4768 133.481 41.9503 134.76 41.9503C136.04 41.9503 136.917 42.4768 136.917 43.793C136.917 45.1091 135.969 45.3006 135.969 46.9757C135.969 48.4834 137.248 49.7038 139.476 49.7038C141.443 49.7038 143.078 48.0287 143.078 45.9946C143.101 42.6443 141.135 40.7777 137.177 40.7777ZM52.462 73.1079C52.462 76.3625 48.5046 79.282 44.3103 79.282C41.6563 79.282 38.0544 78.3009 38.0544 70.7149C38.0544 62.6024 41.135 60.3051 43.9786 59.7786C46.4667 59.2521 50.5899 59.3478 52.4857 58.0077V73.1079H52.462ZM79.168 78.8273H75.1633C77.059 77.6787 78.386 75.3335 79.1917 72.9404L79.168 78.8273ZM95.258 57.6966C95.4239 50.3739 96.3717 45.4681 98.9547 43.1708C100.756 41.5913 103.078 41.1367 105.305 41.1367C107.201 41.1367 109.002 41.5674 110.448 43.1708C112.604 45.4681 113.291 50.3739 113.457 57.6966H95.258Z"/></svg></a>
+        <nav class="nh-nav" aria-label="Primary">
+          <a href="https://www.tatlerasia.com/power-purpose">Leadership</a>
+          <a href="https://www.tatlerasia.com/style">Style</a>
+          <a href="https://www.tatlerasia.com/dining">Dining</a>
+          <a href="https://www.tatlerasia.com/lifestyle/travel">Travel</a>
+          <a href="https://www.tatlerasia.com/homes">Homes</a>
+          <a href="https://www.tatlerasia.com/lifestyle">Lifestyle</a>
+          <a href="https://www.tatlerasia.com/lifestyle/wellness">Wellness</a>
+          <a href="https://www.tatlerasia.com/">List</a>
+          <a href="https://www.tatlerasia.com/">More</a>
+        </nav>
+      </div>
+      <a class="nh-side" href="https://www.tatlerasia.com/search" aria-label="Search"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M6 12.5a6.5 6.5 0 1 1 13 0 6.5 6.5 0 0 1-13 0ZM12.5 4a8.5 8.5 0 1 0 5.262 15.177l4.532 4.532a1 1 0 1 0 1.414-1.414l-4.532-4.532A8.5 8.5 0 0 0 12.5 4Z" fill="#000"/></svg></a>
+    </div>
+  </header>
+</div>
+
+<nav class="ham-menu" id="hamMenu" aria-label="Menu" hidden>
+  <ul>
+    <li><a href="https://www.tatlerasia.com/power-purpose">Leadership</a></li>
+    <li><a href="https://www.tatlerasia.com/style">Style</a></li>
+    <li><a href="https://www.tatlerasia.com/dining">Dining</a></li>
+    <li><a href="https://www.tatlerasia.com/lifestyle/travel">Travel</a></li>
+    <li><a href="https://www.tatlerasia.com/homes">Homes</a></li>
+    <li><a href="https://www.tatlerasia.com/lifestyle">Lifestyle</a></li>
+    <li><a href="https://www.tatlerasia.com/lifestyle/wellness">Wellness</a></li>
+    <li><a href="https://www.tatlerasia.com/">List</a></li>
+    <li><a href="https://www.tatlerasia.com/">More</a></li>
+  </ul>
+</nav>
+
+<main id="main-content">
+  <article>
+    <div class="banner-heading">
+      <div class="banner-title-group">
+        <div class="eyebrow"><a href="https://www.tatlerasia.com/lifestyle">Lifestyle</a>  |  <a href="https://www.tatlerasia.com/lifestyle/sports">Sports</a></div>
+        <h1 class="article-title" id="articleTitle">Let her bloom: how Alex Eala sparked a Philippine tennis revolution</h1>
+      </div>
+      <div class="byline-row">
+        <div class="byline-author-date">
+          <a href="https://www.tatlerasia.com/authors/karen-vera">By Karen Vera</a>
+          <div class="byline-date">Dec 07, 2026</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="article-content">
+      <!-- Instaread inline player: directly above the first body paragraph (standfirst) -->
+      <div class="ir-player" id="irInline" aria-label="Audio player">
+        <div class="ir-main">
+          <div class="ir-title">Listen to audio version of this article</div>
+          <div class="ir-row">
+            <button class="ir-play" id="irPlay" aria-label="Play audio" data-play><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.2v11.6c0 .6.7 1 1.2.7l9-5.8c.5-.3.5-1 0-1.3l-9-5.9C4.7 1.2 4 1.6 4 2.2z"/></svg></button>
+            <div class="ir-wave" id="irWave" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+          </div>
+          <div class="ir-foot">
+            <span class="ir-time" id="irTime">0:00 / 0:00</span>
+            <span class="ir-mark"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAoCAYAAADt5povAAAD60lEQVR42tWXW2hcRRjHfzNzdrPaZncbmwtWNg3eWlEIQYu5mZaij1q0eGlLEpIQirX0wSdvUKggghfMgyJaW/C5aKQP4rPRtdFIbPtSkyJJrE2bi9KSPXsuMz7k0uzu2XWz2Qb8YOAwc+b7z/ef//fNjDDGGDbQ5EaArI7IWj3w1deDnP32O4QQGAMi6+e1muukeerJvRx66cXgCC/9Psb3Q0lAYEmJlBK1rqaQWSRmRCiFpGbrVo4eOUykooL1bq8xhviWOAaDQAQAWpKr01c5cLATgVwiYBlUrPk7ZS/Q3XWAt15/LThC39fU1FTz7jtvEwmHMSWArP7W2qeutqYApQjSqTTJ5DAhS61bnZ7r0tTUSH0ikQdQCf6+8Q+ffn4KYwRLtJdstr1Ab/ch9uzuCAY0gBCSSCRS0JHWenGBcrUCc6kVaMKhUP7EF2ax5TPf17iuQ7QySrQyiuc4aN8PSG9zy1+Wj8wIBWiRD8wnHoty7OjLPNHWghCCoR+TfDTwMTNz8yiVu+eL/kR+wGUygvJJSsmJ42+yd8+t/Xhu39PUVlfzyrFX8bRBiNzZIiuXi6LU8zx2PHg/uzvac8baWpt55OGdeK4bAJYbgCyGUmMMscpKlAyu9bFoNLAqBVEqi6FUKcX45T+YmZ/PGbtx8yaXxsZRlhW4mJIoVUpxZXqa994fYCFlr/Sn0w4ffDjAxOSVQNGsS6UV4TCD35zl8vgY7a0tIAVDPyQZ/e0CoYoIGF0+la4kvDH8PDJKcnhkJfJwOBwIlo9Sq9jEl1LS0ryLTXfewbIPIcC204yMjOJ63mJHOSjVxhC2FCeOv8E9d2/LGLt2fYZnnn2etOsiswBLVulyufI8PzBHC80rSaWFTADCyEDIkhP/v+5kRoChjIlfGE4sRSI2htKCdN8OSsX/i1IEwoiyUpodQgZgbV0teo2X+0KUagw1dbX5AVtbmqmKx/B9vW5KtdZEN2+mo601P+D2RIK+ni4cx8b3c6tK4BUioM/XmrRt09V5kAfuu7fwadHX240QgpOnvmR2bg6QaKNRGHzPz1mI9j0cJ00qlUJIgcAQj8c40t/D4f7eIBEFv1gmpqb46dww16avA4apP//i/MWLRCIVGbfPtO3w0I6dJBLb8NHUVlez67FHaaivz6fa4p5Iv4z8ygudPShpLZ5CS7Nc1+P0yU9ob3m8qD23ihWH4ziElIVlhdBaYwwoJREGPNe5PU9ugyFl21TFYtxVtQXbttF6bWlUdIS+72NJyf79++jv60YpxWdfnObMmcGVM7G4YlDkHk5MTjIzO0tTY2NG/+j5C0QrN9GwvaG8gOWyfwGKXLfRWmS4qAAAAABJRU5ErkJggg==" alt="">Instaread</span>
+          </div>
+        </div>
+        <div class="ir-ad">
+          <span>Sponsored by</span>
+          <img src="data:image/jpeg;base64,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" width="420" height="128" alt="Netflix advertisement">
+        </div>
+      </div>
+
+      <div class="intro-container" id="articleBody">
+        <p class="deck">A maiden WTA title, historic Grand Slam runs and a front-row seat beside Anna Wintour: Alex Eala has had a breakthrough year. As the 21-year-old tests how far she can go, we examine what “Eala Mania” means for Asian tennis, and the global game</p>
+        <div class="rich-text introduction">
+<p>The final of the 2026 Mubadala DC Open, a US Open warm-up, was supposed to end on a Sunday in early August. Rain split the match across two days, and the Filipino fans who had waited out the first one came back on Monday, a workday in the US capital. Her 4-6, 6-4, 6-0 win over top seed and world No 3 Jessica Pegula brought Eala a first WTA title, and she opened her press conference by thanking those fans.</p>
+<p>Eighteen months earlier in Miami, as a wildcard ranked No 140, she had beaten 2017 French Open champion Jelena Ostapenko, then-world No 5 and reigning Australian Open champion Madison Keys, and second seed and five-time major winner Iga Swiatek, 6-2, 7-5, in the quarterfinals, then switched off her notifications to stay focused.</p>
+<p><strong>Read more: </strong><a href="https://www.tatlerasia.com/lifestyle/sports/tennis-star-alex-eala-life-career-and-dreams" target="_blank" rel="noopener">Rising tennis star Alex Eala takes us through her life, career and dreams</a></p>
+<p>She now fills stadiums: in Washington DC, about 80 per cent of inquiries were about her match times, as later in Toronto.</p>
+<p><em>Tatler Philippines</em> photographed her in 2024 for its January 2025 cover, and editor-in-chief Anton San Diego says the team already saw her potential to inspire Filipinos.</p>
+<p>Now 21, she comes from an athletic family: her mother, Rizza, won swimming medals abroad, and her uncle, veteran sportscaster Noli Eala, ran the pro basketball league as well as the Philippine Sports Commission, which bankrolls national athletes.</p>
+<p>Tennis began as a bond with her brother, Miko, and their grandfather, a Valle Verde Country Club player in Metro Manila who coached them both.</p>
+<p>Even there basketball ruled; her court was painted over a basketball one.</p>
+<p>At 13 she and Miko moved to the Rafa Nadal Academy in Spain, a step she told <em>Tatler</em> she needed to improve.</p>
+<p>Her uncle says she came back from Mallorca playing like European and American juniors, and girls’ doubles crowns at the 2020 Australian Open and 2021 French Open followed, then in 2022 a Filipino first: the US Open girls’ singles title.</p>
+<p>By summer 2026, Eala Mania had arrived.</p>
+<p>At Wimbledon she beat defending champion Swiatek again, 7-6, 6-2, becoming the first Philippine player into a Grand Slam’s second week before a round-of-16 loss to Jasmine Paolini; her sampaguita-themed Nike kit bore the Tagalog line “<em>Kapag lumago, hindi na hihinto</em>”, which she said means growth cannot be stopped.</p>
+<p>After Washington came Toronto’s Canadian Open, in the city with the country’s biggest Filipino community: her Wednesday-night second-rounder on the 10,000-seat Centre Court sold out in 30 minutes, Sobeys Stadium stalls served chicken adobo bowls, and tournament director Karl Hale called it “really unheard of”.</p>
+<p>Coco Gauff, the 2023 US Open champion, praised her for bringing the sport to a new nation, and Venus Williams, her doubles partner that season and a 23-time Grand Slam champion across singles and doubles, called her “a world star”.</p>
+<p><strong>Read more:</strong> <a href="https://www.tatlerasia.com/lifestyle/sports/elite-athletes-reshaping-the-conversation-around-mental-health" target="_blank" rel="noopener">How eight elite athletes are reshaping the conversation around mental health</a></p>
+<p>Seeded 17th at the US Open in August, she moved to Louis Armstrong Stadium (10,000 seats), where courtside seats topped US$1,000 and fans wore “Laban Alex!” (“Fight, Alex!”) caps made in Little Manila, Queens.</p>
+<p>She called herself “a drop in the ocean” when asked about her economic impact, yet her visibility lifts regional peers such as Thailand’s Lanlana Tararudee and Mananchaya Sawangkaew, Japan’s Shintaro Mochizuki, Hong Kong’s Coleman Wong and Indonesia’s Janice Tjen.</p>
+<p>She fell in the third round in three sets to her friend, American teenager Iva Jovic, but Arthur Ashe Stadium, the world’s largest tennis venue at 23,000 seats, rang with Tagalog cheers and she was moved to tears.</p>
+<p>She picked the Philippines over a mandatory WTA event in Beijing for the Asian Games in Nagoya (late September and October), risking a US$10,000 fine and ranking points, and took bronze; gold would have sealed a 2028 Los Angeles Olympics spot two years early, so her path there now runs through the rankings.</p>
+<p>She has no regrets, saying she hopes to inspire more people to play and watch women’s tennis.</p>
+<p>At New York Fashion Week she went to the Tory Burch and Calvin Klein shows and sat next to Anna Wintour at Michael Kors.</p>
+<p>San Diego calls her an international star, and at home Metro Manila junior programmes report record under-ten sign-ups; in October the WTA added a 250-category Manila event to its 2027 schedule, alongside the likes of the Japan, Hong Kong and Auckland Opens, and this month Eala headlines a historic Tatler-hosted showcase against Tjen at the Philippine Arena, just outside Metro Manila.</p>
+<p>Her uncle says her success shows Filipino athletes can compete with anyone in sports beyond basketball and volleyball.</p>
+<p>Her composure under sudden fame is central to her appeal, though she calls managing her emotions a skill still in progress, one she credits to her family’s values rather than the academy.</p>
+<p>San Diego found her grounded and humble at the cover shoot, attended with her mother, Rizza, and says she now handles every high and low “with composure”.</p>
+<p>Her uncle notes she stays grounded, and fiercely competitive at family party games.</p>
+<p>With a Tokyo Open quarterfinal in October capping her 2026, the question is what comes next.</p>
+<p>Greg Rusedski, the 1997 US Open runner-up and a former world No 4, said on an October episode of his podcast (<em>Off Court with Greg Rusedski</em>) that a 20 per cent better serve would put her near the top ten.</p>
+<p>San Diego warns she is young and will still lose matches and make mistakes.</p>
+<p>In Washington she said the Tagalog motto is really about dreaming rather than results, and at Wimbledon she said she wants Filipino girls to aspire to be “the first me”.</p>
+<div class="read-now">
+<p><strong>READ NOW</strong></p>
+<p><a href="https://www.tatlerasia.com/lifestyle/sports/paula-badosa-interview" target="_blank" rel="noopener">Tennis star Paula Badosa on listening to her body, and learning to let go</a></p>
+<p><a href="https://www.tatlerasia.com/power-purpose/wealth/carlos-alcaraz-net-worth" target="_blank" rel="noopener">How much is Carlos Alcaraz worth in 2026? Inside the Paris Masters champion’s fortune</a></p>
+<p><a href="https://www.tatlerasia.com/lifestyle/sports/rolex-shanghai-masters-2026" target="_blank" rel="noopener">Rolex Shanghai Masters: Asia’s premier tennis tournament built over two decades of precision</a></p>
+</div>
+        </div>
+      </div>
+
+      <div class="topics">
+        <h2>Topics</h2>
+        <div class="topics-container">
+          <a class="topic" href="https://www.tatlerasia.com/search?q=Alex%20Eala">Alex Eala</a>
+          <a class="topic" href="https://www.tatlerasia.com/search?q=Tennis">Tennis</a>
+          <a class="topic" href="https://www.tatlerasia.com/search?q=WTA">WTA</a>
+          <a class="topic" href="https://www.tatlerasia.com/search?q=US%20Open">US Open</a>
+          <a class="topic" href="https://www.tatlerasia.com/search?q=Grand%20Slam">Grand Slam</a>
+        </div>
+      </div>
+
+      <div class="author article-end-box">
+        <div class="author-header">
+          <div>
+            <a class="author-name" href="https://www.tatlerasia.com/authors/karen-vera">Karen Vera</a>
+            <div class="author-title">Regional Content Director, Tatler Hong Kong</div>
+          </div>
+          <a class="author-img" href="https://www.tatlerasia.com/authors/karen-vera"><img src="data:image/jpeg;base64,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" width="120" height="120" alt="Karen Vera"></a>
+        </div>
+        <p class="author-bio">Karen Vera is the regional content director for Tatler Asia. Having led editorial strategy across Hong Kong, Singapore, Manila, Jakarta, and Shanghai throughout her career, she is a devoted culture vulture whose favorite party trick is naming every Oscar Best Picture winner from 1972 onwards. (<em>Annie Hall</em> won in 1977, by the way.)</p>
+        <div><a class="social-btn" href="https://www.tatlerasia.com/authors/karen-vera" aria-label="Author profile"><svg width="28" height="28" viewBox="0 0 28 29" fill="none" aria-hidden="true"><path d="M5 24.4c0-4.4 3.8-8 8.5-8s8.5 3.6 8.5 8" stroke="#000" stroke-width="2"/><circle cx="13.5" cy="9.418" r="4" stroke="#000" stroke-width="2"/></svg></a></div>
+      </div>
+      <div class="article-end"></div>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="foot-brand" href="https://www.tatlerasia.com/" aria-label="Tatler Asia"><svg viewBox="0 0 144 80" aria-hidden="true"><path fill="#fff" d="M137.177 40.7777C133.481 40.7777 130.827 42.6204 129.192 47.6697V41.8546C129.192 41.7589 129.192 41.5913 129.026 41.5913H110.068C108.647 41.0888 107.059 40.8016 105.305 40.8016C95.4239 40.8016 88.0542 49.632 88.0542 60.4965C88.0542 68.944 92.604 76.1471 99.3338 78.8513C99.3338 78.8513 89.713 78.6837 88.9547 78.6837C86.8694 78.6837 85.8741 77.0086 85.8741 74.9266V0.263236C85.8741 0.0957223 85.8741 0 85.7083 0H73.86C73.6941 0 73.6941 0.358959 73.86 0.358959H78.5756C78.9074 0.358959 79.168 0.454681 79.168 0.717917V72.031V72.1746C78.0069 76.4103 75.4003 78.6598 73.078 78.6598C71.5377 78.6598 70.5899 77.7744 70.5899 76.0992V42.8357C70.5899 42.6682 70.7557 42.4768 71.1823 42.4768H76.8457C77.296 42.4768 77.296 41.6153 76.8457 41.6153H71.1112C70.6846 41.6153 70.5188 41.5196 70.5188 41.352L70.6372 30.0568C70.6372 29.8893 70.3766 29.8893 70.3055 30.0568C69.6657 33.0721 67.2012 35.5608 63.8126 35.6805L63.7415 41.352C63.7415 41.5196 63.5757 41.6153 63.2202 41.6153H57.5093C57.1302 41.6153 57.1065 42.4768 57.5093 42.4768H63.2913C63.6231 42.4768 63.8126 42.6443 63.8126 42.8357V71.3371C63.8126 73.5147 64.1681 75.2856 64.8316 76.6257C64.405 77.4394 62.9359 78.6598 61.4904 78.6598C60.2107 78.6598 59.2629 77.7744 59.2629 75.7403V56.7633C59.2629 45.7313 54.5473 40.7777 45.7795 40.7777C39.0734 40.7777 35.7322 44.5827 35.7322 47.4783C35.7322 49.3209 36.68 51.2832 39.0734 51.2832C41.6563 51.2832 42.6753 49.7756 42.6753 48.2919C42.6753 46.9757 42.0829 46.521 42.0829 45.1091C42.0829 42.2853 43.6231 41.1367 45.7795 41.1367C48.8601 41.1367 52.4857 43.075 52.4857 50.1346V56.8351C52.4857 58.6778 47.0828 59.0367 42.3672 59.4914C39.026 59.8504 31.4668 61.4298 31.4668 70.7149C31.4668 75.0702 33.6943 77.5829 36.7511 78.8273H29.4289C29.0971 78.8273 28.9075 78.7316 28.9075 78.4684V12.1328C28.9075 11.9653 29.0734 11.7738 29.4289 11.7738H31.5853C44.2866 11.7738 49.1918 19.8145 49.1918 30.0568C49.1918 30.2243 49.5236 30.2243 49.5236 30.0568V11.5345C49.5236 11.4388 49.5236 11.2713 49.3577 11.2713H1.18254C1.01666 11.2713 0.921875 11.4388 0.921875 11.5345V30.0568C0.921875 30.2243 1.25363 30.2243 1.25363 30.0568C1.25363 19.8145 5.80337 11.7738 18.5047 11.7738H20.6611C20.9929 11.7738 21.1825 11.9414 21.1825 12.1328V78.4923C21.1825 78.7555 21.0166 78.8513 20.6611 78.8513H17.2962C17.1303 78.8513 17.1303 79.2102 17.2962 79.2102H37.699C39.2867 79.7128 41.0165 79.9281 42.7701 79.9281C47.3198 79.9281 51.7748 78.0855 52.8885 74.2805C53.4809 77.5351 55.4714 79.9281 59.1444 79.9281C62.0354 79.9281 63.9785 78.4205 64.9264 76.9607C66.0638 78.9709 68.078 79.9999 70.8031 79.9999C72.1775 79.9999 73.4097 79.7128 74.4524 79.2102H100.258C101.822 79.7128 103.504 79.9999 105.258 79.9999C111.277 79.9999 116.158 76.7214 119.334 71.696C119.429 71.5285 119.168 71.4328 119.073 71.5285C116.064 76.3864 111.348 79.5452 105.258 79.5452C103.03 79.5452 100.708 79.1145 98.9073 77.5111C96.0637 75.0463 95.1395 71.0738 95.1395 60.4726C95.1395 59.6829 95.1395 58.9649 95.2343 58.271H120.045C120.211 58.271 120.305 58.1752 120.305 58.0077C120.305 52.6951 117.556 44.8459 110.945 41.9503H121.893C122.225 41.9503 122.414 42.1178 122.414 42.3093V78.588C122.414 78.7555 122.248 78.8513 121.893 78.8513H118.528C118.362 78.8513 118.362 79.2102 118.528 79.2102H133.078C133.244 79.2102 133.244 78.8513 133.078 78.8513H129.784C129.357 78.8513 129.192 78.7555 129.192 78.588V48.6509C131.087 42.4768 133.481 41.9503 134.76 41.9503C136.04 41.9503 136.917 42.4768 136.917 43.793C136.917 45.1091 135.969 45.3006 135.969 46.9757C135.969 48.4834 137.248 49.7038 139.476 49.7038C141.443 49.7038 143.078 48.0287 143.078 45.9946C143.101 42.6443 141.135 40.7777 137.177 40.7777ZM52.462 73.1079C52.462 76.3625 48.5046 79.282 44.3103 79.282C41.6563 79.282 38.0544 78.3009 38.0544 70.7149C38.0544 62.6024 41.135 60.3051 43.9786 59.7786C46.4667 59.2521 50.5899 59.3478 52.4857 58.0077V73.1079H52.462ZM79.168 78.8273H75.1633C77.059 77.6787 78.386 75.3335 79.1917 72.9404L79.168 78.8273ZM95.258 57.6966C95.4239 50.3739 96.3717 45.4681 98.9547 43.1708C100.756 41.5913 103.078 41.1367 105.305 41.1367C107.201 41.1367 109.002 41.5674 110.448 43.1708C112.604 45.4681 113.291 50.3739 113.457 57.6966H95.258Z"/></svg><span class="foot-name">Tatler Asia</span></a>
+    <p class="foot-copy">© 2026 Instaread Demo Factory — Original layout built for demonstration purposes only.</p>
+  </div>
+</footer>
+
+<!-- Floating player -->
+<div class="fp" id="fp" aria-label="Floating audio player" aria-hidden="true">
+  <button class="fp-play" id="fpPlay" aria-label="Play audio" data-play><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.2v11.6c0 .6.7 1 1.2.7l9-5.8c.5-.3.5-1 0-1.3l-9-5.9C4.7 1.2 4 1.6 4 2.2z"/></svg></button>
+  <div class="fp-mid">
+    <div class="fp-top">
+      <span class="fp-label">Now playing</span>
+      <div class="fp-mq" id="fpMq"><span id="fpMqText">Let her bloom: how Alex Eala sparked a Philippine tennis revolution</span></div>
+    </div>
+    <div class="fp-bot">
+      <div class="fp-track" id="fpTrack" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fp-fill" id="fpFill"></div><div class="fp-knob" id="fpKnob"></div></div>
+      <span class="fp-time" id="fpTime">0:00 / 0:00</span>
+    </div>
+  </div>
+  <button class="fp-skip" id="fpBack" aria-label="Back 15 seconds">−15</button>
+  <button class="fp-skip" id="fpFwd" aria-label="Forward 15 seconds">+15</button>
+  <button class="fp-close" id="fpClose" aria-label="Close player"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+</div>
+
+<div class="demo-badge" id="demoBadge">VISUAL DEMO ONLY - NO AUDIO</div>
+
+<script>
+(function(){
+  var PLAY='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.2v11.6c0 .6.7 1 1.2.7l9-5.8c.5-.3.5-1 0-1.3l-9-5.9C4.7 1.2 4 1.6 4 2.2z"/></svg>', PAUSE='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="9.4" y="2" width="3.6" height="12" rx="1" fill="currentColor"/></svg>';
+  var root=document.documentElement;
+  var stack=document.getElementById('topStack');
+
+  /* ---- sticky stack height ---- */
+  function setStack(){ root.style.setProperty('--stack-h', stack.offsetHeight+'px'); }
+  setStack();
+  if (window.ResizeObserver) new ResizeObserver(setStack).observe(stack); else window.addEventListener('resize',setStack);
+
+  /* ---- header menu (mobile) ---- */
+  var hb=document.getElementById('hamBtn'), hm=document.getElementById('hamMenu');
+  hb.addEventListener('click',function(e){ e.stopPropagation(); var open=hb.getAttribute('aria-expanded')!=='true'; hb.setAttribute('aria-expanded',open?'true':'false'); hm.hidden=!open; });
+  document.addEventListener('click',function(e){ if(!e.target.closest('#hamMenu')){ hb.setAttribute('aria-expanded','false'); hm.hidden=true; } });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ hb.setAttribute('aria-expanded','false'); hm.hidden=true; } });
+
+  /* ---- desktop header collapses to the nav bar on scroll (as on the site) ---- */
+  /* the collapsed height is kept as margin so the page below never jumps */
+  var hdr=document.getElementById('masthead'), compact=false, delta=0;
+  function expand(){ hdr.classList.remove('is-compact'); stack.style.marginBottom=''; compact=false; delta=0; }
+  function hdrCheck(force){
+    var y=window.scrollY||window.pageYOffset;
+    if(force===true && compact) expand();
+    if(window.innerWidth<1024){ if(compact) expand(); return; }
+    if(!compact && y>220){
+      var h0=stack.offsetHeight; hdr.classList.add('is-compact'); compact=true;
+      delta=Math.max(0,h0-stack.offsetHeight); stack.style.marginBottom=delta+'px';
+    } else if(compact && y<delta){ expand(); }
+  }
+
+  /* ---- simulated audio state ---- */
+  var words=2142;
+  var state={dur:Math.max(60,Math.round(words/155*60)), t:0, playing:false, last:0};
+  function fmt(s){ s=Math.max(0,Math.floor(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+
+  /* ---- waveform ---- */
+  var wave=document.getElementById('irWave'), bars=[], heights=[];
+  var seed=20261207; function rnd(){ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }
+  for(var i=0;i<400;i++){
+    var env=0.55+0.45*Math.sin(i*0.21)*Math.sin(i*0.047+1.3);
+    var h=0.18+0.82*Math.min(1,Math.max(0, env*(0.45+0.75*rnd())));
+    heights.push(h);
+  }
+  function buildWave(){
+    var w=wave.clientWidth; if(!w) return;
+    var n=Math.floor((w+3)/5);
+    if(n===bars.length) return;
+    wave.textContent=''; bars=[];
+    var frag=document.createDocumentFragment();
+    for(var i=0;i<n;i++){
+      var b=document.createElement('span'); b.className='ir-bar';
+      b.style.left=(i*5)+'px'; b.style.height=Math.round(heights[i%heights.length]*40)+'px';
+      frag.appendChild(b); bars.push(b);
+    }
+    wave.appendChild(frag); render();
+  }
+  if (window.ResizeObserver) new ResizeObserver(buildWave).observe(wave); else window.addEventListener('resize',buildWave);
+
+  var playBtns=[].slice.call(document.querySelectorAll('[data-play]'));
+  var irTime=document.getElementById('irTime'), fpTime=document.getElementById('fpTime');
+  var fpFill=document.getElementById('fpFill'), fpKnob=document.getElementById('fpKnob'), fpTrack=document.getElementById('fpTrack');
+  var lastPlaying=null;
+  function render(){
+    var p=state.t/state.dur, n=bars.length, on=Math.round(p*n);
+    for(var i=0;i<n;i++){
+      bars[i].classList.toggle('on', i<on);
+      bars[i].classList.toggle('live', state.playing && i>=on-3 && i<on);
+    }
+    var txt=fmt(state.t)+' / '+fmt(state.dur);
+    irTime.textContent=txt; fpTime.textContent=txt;
+    fpFill.style.width=(p*100)+'%'; fpKnob.style.left=(p*100)+'%';
+    var pct=Math.round(p*100); wave.setAttribute('aria-valuenow',pct); fpTrack.setAttribute('aria-valuenow',pct);
+    if(lastPlaying!==state.playing){
+      lastPlaying=state.playing;
+      playBtns.forEach(function(b){ b.innerHTML=state.playing?PAUSE:PLAY; b.setAttribute('aria-label',state.playing?'Pause audio':'Play audio'); });
+    }
+  }
+  function tick(now){
+    if(!state.playing) return;
+    state.t+= (now-state.last)/1000; state.last=now;
+    if(state.t>=state.dur){ state.t=0; state.playing=false; }
+    render();
+    if(state.playing) requestAnimationFrame(tick);
+  }
+  function setPlaying(on){
+    state.playing=on;
+    if(on){ closed=false; state.last=performance.now(); requestAnimationFrame(tick); }
+    render(); updateFloat();
+  }
+  playBtns.forEach(function(b){ b.addEventListener('click',function(){ setPlaying(!state.playing); }); });
+  function seek(t){ state.t=Math.min(state.dur-0.01,Math.max(0,t)); state.last=performance.now(); render(); }
+  document.getElementById('fpBack').addEventListener('click',function(){ seek(state.t-15); });
+  document.getElementById('fpFwd').addEventListener('click',function(){ seek(state.t+15); });
+
+  function scrub(el){
+    var drag=false;
+    function at(e){ var r=el.getBoundingClientRect(); seek((e.clientX-r.left)/r.width*state.dur); }
+    el.addEventListener('pointerdown',function(e){ drag=true; try{el.setPointerCapture(e.pointerId);}catch(_){} at(e); });
+    el.addEventListener('pointermove',function(e){ if(drag) at(e); });
+    el.addEventListener('pointerup',function(){ drag=false; });
+    el.addEventListener('pointercancel',function(){ drag=false; });
+    el.addEventListener('keydown',function(e){
+      if(e.key==='ArrowRight'){ seek(state.t+5); e.preventDefault(); }
+      else if(e.key==='ArrowLeft'){ seek(state.t-5); e.preventDefault(); }
+      else if(e.key===' '||e.key==='Enter'){ setPlaying(!state.playing); e.preventDefault(); }
+    });
+  }
+  scrub(wave); scrub(fpTrack);
+
+  /* ---- floating player ---- */
+  var fp=document.getElementById('fp'), inline=document.getElementById('irInline'), badge=document.getElementById('demoBadge');
+  var closed=false;
+  document.getElementById('fpClose').addEventListener('click',function(){ closed=true; setPlaying(false); });
+  function placeFloat(){
+    var vw=document.documentElement.clientWidth;
+    var w=fp.offsetWidth, left=(vw-w)/2, right=left+w;
+    var br=badge.getBoundingClientRect();
+    var gapBottom=window.innerHeight-br.bottom;
+    var bottom = right > br.left-8 ? (window.innerHeight-br.top)+10 : gapBottom;
+    root.style.setProperty('--fp-bottom', Math.round(bottom)+'px');
+  }
+  function updateFloat(){
+    var r=inline.getBoundingClientRect();
+    var show=!closed && r.bottom < stack.offsetHeight;
+    fp.classList.toggle('show',show);
+    fp.setAttribute('aria-hidden',show?'false':'true');
+    fp.inert=!show;
+  }
+  var ticking=false;
+  window.addEventListener('scroll',function(){ if(!ticking){ ticking=true; requestAnimationFrame(function(){ ticking=false; hdrCheck(); updateFloat(); }); } },{passive:true});
+  window.addEventListener('resize',function(){ hdrCheck(true); placeFloat(); updateFloat(); setMarquee(); });
+
+  /* ---- marquee headline ---- */
+  var mq=document.getElementById('fpMq'), mqt=document.getElementById('fpMqText');
+  function setMarquee(){
+    var over=mqt.scrollWidth-mq.clientWidth;
+    if(over>4){ mq.classList.add('scroll'); mq.style.setProperty('--mq-shift',(-over-8)+'px'); mq.style.setProperty('--mq-d',Math.max(5,over/18)+'s'); }
+    else mq.classList.remove('scroll');
+  }
+
+  hdrCheck(); placeFloat(); updateFloat(); render(); buildWave(); setMarquee();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ setStack(); buildWave(); setMarquee(); placeFloat(); });
+})();
+</script>
